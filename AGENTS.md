@@ -48,8 +48,9 @@ bun run astro
 The site deploys as a **static site** to Cloudflare Workers. No SSR adapter is needed.
 
 ```bash
-# Install Wrangler CLI (already in devDependencies)
+# Install dependencies (the Worker has its own package in worker/ with the cf CLI)
 bun install
+bun install --cwd worker
 
 # Preview production build locally using Cloudflare's workerd runtime
 bun run cf:preview
@@ -60,9 +61,9 @@ bun run deploy
 
 ### First-time setup
 
-1. Authenticate with Cloudflare:
+1. Authenticate with Cloudflare (`cf` does not run under Bun; use Node):
    ```bash
-   bunx wrangler login
+   npx cf auth login
    ```
 2. Run the initial deploy:
    ```bash
@@ -73,15 +74,16 @@ bun run deploy
 
 ### Configuration files
 
-- `wrangler.jsonc` — Cloudflare Workers config (name, compatibility date, assets dir)
+- `worker/cloudflare.config.ts` — Cloudflare Workers config for `cf` (production by default, staging with `--mode staging`)
+- `worker/wrangler.config.ts` — build settings for cf's bundler (assets directory `../dist`)
 - `public/_headers` — custom HTTP response headers for static assets
 - `public/_redirects` — custom redirects for static assets
 
 ### Environment secrets
 
-For any future server-side secrets, use Wrangler (never commit to repo):
+For any future server-side secrets, use `cf` (never commit to repo):
 ```bash
-bunx wrangler secret put SECRET_NAME
+npx cf workers secrets update SECRET_NAME --worker kaburajadulu
 ```
 
 For local dev secrets, create `.dev.vars` (already gitignored):
@@ -348,7 +350,7 @@ Do not add additional web fonts without updating `Layout.astro` preconnect hints
 | File | Purpose |
 |---|---|
 | `astro.config.mjs` | Astro + Vite config, i18n routing, path aliases |
-| `wrangler.jsonc` | Cloudflare Workers deployment config |
+| `worker/cloudflare.config.ts` | Cloudflare Workers deployment config (`cf`) |
 | `src/layouts/Layout.astro` | Base layout with SEO, OG, JSON-LD, hreflang, RTL, geo-detect |
 | `src/lib/utils.ts` | `cn()` className merge utility |
 | `src/constants/urls.ts` | Centralized URL constants |

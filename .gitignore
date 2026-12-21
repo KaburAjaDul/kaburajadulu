@@ -3,6 +3,8 @@ dist/
 # generated types
 .astro/
 .wrangler/
+.cloudflare/
+.build/
 .vscode/
 playwright-report/
 test-results/
